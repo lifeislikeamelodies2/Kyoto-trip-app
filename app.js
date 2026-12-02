@@ -50,9 +50,9 @@
 
   // タイムテーブル確定後は、ここだけ差し替えればTOPの次予定表示が動きます。
   const TOP_NEXT_PLAN = {
-    title: 'タイムテーブル未設定',
-    startAt: null, // 例: '2026-12-04T18:30:00+09:00'
-    moveAt: null,  // 例: '2026-12-04T18:10:00+09:00'
+    title: '予定を読み込み中',
+    startAt: null,
+    moveAt: null,
     mapQuery: ''
   };
 
@@ -106,7 +106,7 @@
           <div class="next-plan-card">
             <div class="next-plan-head">
               <span class="next-plan-label">次の行先</span>
-              <span class="next-plan-temp">暫定</span>
+              <span class="next-plan-temp">読込中</span>
             </div>
             <div class="next-plan-title">${esc(TOP_NEXT_PLAN.title)}</div>
 
@@ -176,10 +176,8 @@
     document.body.className = '';
 
     const allTags = [...new Set(SPOTS.flatMap(s => s.tags || []))];
-    const allDays = [...new Set(SPOTS.flatMap(s => (s.days && s.days.length) ? s.days : ['未定']))]
+    const allDays = [...new Set(SPOTS.flatMap(s => (s.days && s.days.length) ? s.days : []))]
       .sort((a,b) => {
-        if (a === '未定') return 1;
-        if (b === '未定') return -1;
         const na = parseInt(a,10), nb = parseInt(b,10);
         if (!Number.isNaN(na) && !Number.isNaN(nb)) return na - nb;
         return String(a).localeCompare(String(b), 'ja');
@@ -194,7 +192,7 @@
 
     const links = SPOTS.map(s => {
       const tags = s.tags || [];
-      const days = (s.days && s.days.length) ? s.days : ['未定'];
+      const days = (s.days && s.days.length) ? s.days : [];
       const creative = tags.includes('創作関連');
       const badges = tags.map(t => `<span class="tag${t === '創作関連' ? ' creative' : ''}">${esc(t)}</span>`).join('') +
         days.map(d => `<span class="day-badge">${esc(d)}</span>`).join('');
@@ -249,7 +247,7 @@
     document.title = `${spot.name}｜京都旅行`;
     document.body.className = '';
     const tags = (spot.tags || []).map(t => `<span class="tag${t === '創作関連' ? ' creative' : ''}">${esc(t)}</span>`).join('');
-    const dayText = (spot.days && spot.days.length) ? spot.days.join('・') : '日程未定';
+    const dayText = (spot.days && spot.days.length) ? spot.days.join('・') : '';
     const photo = spot.image
       ? `<figure class="spot-photo"><img src="${esc(spot.image)}" alt="${esc(spot.name)}の画像" loading="eager"></figure>`
       : '';
@@ -267,7 +265,7 @@
         <div class="eyebrow">${esc(spot.category)} ｜ KYOTO TRIP</div>
         <h1>${esc(spot.name)}</h1>
         <div class="address">${esc(spot.address)}</div>
-        <div class="meta-row">${tags}<span class="day-badge">${esc(dayText)}</span></div>
+        <div class="meta-row">${tags}${dayText ? `<span class="day-badge">${esc(dayText)}</span>` : ''}</div>
         ${photo}
         <div class="maps">
           <a class="btn apple" href="${esc(appleMapUrl(spot))}" target="_blank" rel="noopener">Appleマップで開く</a>
